@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Proteção: nada de código de fora, e os dados só saem para as fontes desta lista. Fonte nova de dados? Acrescente o endereço em connect-src. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://api.binance.com https://open.er-api.com https://api.gold-api.com https://api.alternative.me https://brapi.dev https://api.bcb.gov.br https://api.rss2json.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://api.binance.com https://open.er-api.com https://api.gold-api.com https://api.alternative.me https://raw.githubusercontent.com https://api.bcb.gov.br https://api.rss2json.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nexus Money — Tudo que move o mercado, em um só lugar</title>
@@ -1057,7 +1057,7 @@ footer{border-top:1px solid var(--border); padding:40px 0 26px; margin-top:16px;
     {id:"usdbrl", label:"Dólar (USD/BRL)", ctx:"open.er-api.com", cat:"var(--accent-2)"},
     {id:"gold", label:"Ouro (XAU/USD)", ctx:"gold-api.com", cat:"var(--accent-2)"},
     {id:"fng", label:"Fear & Greed (cripto)", ctx:"alternative.me", cat:"var(--accent)"},
-    {id:"ibov", label:"Ibovespa", ctx:"brapi.dev", cat:"var(--accent-3)"},
+    {id:"ibov", label:"Ibovespa", ctx:"B3 · robô do Nexus Hub", cat:"var(--accent-3)"},
     {id:"selic", label:"Selic", ctx:"Banco Central (SGS)", cat:"var(--accent-3)"},
     {id:"ipca", label:"IPCA 12m", ctx:"Banco Central (SGS)", cat:"var(--accent-3)"},
     {id:"sol", label:"Solana", ctx:"SOL/USDT · Binance", cat:"var(--accent)"}
@@ -1203,11 +1203,13 @@ footer{border-top:1px solid var(--border); padding:40px 0 26px; margin-top:16px;
       }).catch(function(){});
   }
   function fetchIbov(){
-    fetch("https://brapi.dev/api/quote/"+encodeURIComponent("^BVSP"))
-      .then(function(r){ if(!r.ok) throw new Error("brapi"); return r.json(); })
+    // o brapi.dev passou a exigir cadastro (31/12/2026): o Ibovespa vem do robô de dados do Nexus Hub, com a hora da cotação
+    fetch("https://raw.githubusercontent.com/iptvquantic/Claude_crypto_hub7.0/data/markets.json?v="+Math.floor(Date.now()/300000))
+      .then(function(r){ if(!r.ok) throw new Error("ibov"); return r.json(); })
       .then(function(j){
-        var q = j.results && j.results[0]; if(!q || q.regularMarketPrice==null) throw new Error("sem dado");
-        lastGood.ibov = { value:brNumber(q.regularMarketPrice,0)+" pts", change:q.regularMarketChangePercent, ts:Date.now() };
+        var q = j.quotes && j.quotes["^BVSP"];
+        if(!q || !(q.p>0) || !(Date.now()-q.t < 6*24*3600*1000)) throw new Error("sem dado"); // cotação parada há dias não aparece
+        lastGood.ibov = { value:brNumber(q.p,0)+" pts", change:(typeof q.chg==="number"?q.chg:undefined), ts:q.t };
         renderCard("ibov"); setLastUpdated();
       }).catch(function(){});
   }

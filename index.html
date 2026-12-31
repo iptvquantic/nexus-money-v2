@@ -1601,7 +1601,7 @@ footer{border-top:1px solid var(--border); padding:40px 0 26px; margin-top:16px;
       src.appendChild(sEl); src.appendChild(h);
       var time = document.createElement("div"); time.className="news-time"; time.textContent=fmtAgo(it.date.getTime());
       row.appendChild(src); row.appendChild(time);
-      row.addEventListener("click", function(){ window.open(it.link,"_blank","noopener"); });
+      row.addEventListener("click", function(){ if(/^https?:\/\//i.test(it.link)) window.open(it.link,"_blank","noopener"); });
       list.appendChild(row);
     });
     renderPager(listId, pagerId, items.length, page);

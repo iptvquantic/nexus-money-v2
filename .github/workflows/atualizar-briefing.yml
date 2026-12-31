@@ -26,6 +26,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/atualizar-briefing.js
 
+      - name: Conferir a trava de segurança da página
+        run: node scripts/csp.js --conferir
+
       - name: Publicar só se algo mudou
         run: |
           git config user.name "nexus-money-bot"

@@ -4,6 +4,7 @@
 // termina sem erro e SEM alterar o arquivo. Prefere não atualizar hoje a publicar algo quebrado. Isso é sagrado.
 // O texto que vem de fora (manchetes e IA) entra na página só como texto: nunca vira HTML nem código.
 const fs = require("fs");
+const { aplicarCsp } = require("./csp");
 
 const espera = (s) => new Promise((ok) => setTimeout(ok, s * 1000 * (Number(process.env.NM_RITMO) || 1)));
 const semHtml = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -101,7 +102,7 @@ async function main() {
     const briefingTagRegex = /(<p class="brief-txt">[\s\S]*?<\/p>\s*)<span class="sample-tag">[\s\S]*?<\/span>/;
     html = html.replace(briefingTagRegex, (_, antes) => antes + '<span class="sample-tag"><i>◆</i> gerado automaticamente às ' + semHtml(agora) + "</span>");
 
-    fs.writeFileSync("index.html", html);
+    fs.writeFileSync("index.html", aplicarCsp(html)); // refaz a trava de segurança da página
     console.log("index.html atualizado com sucesso.");
   } catch (e) {
     console.error("Não atualizou hoje — script termina sem erro pra não quebrar o site. Motivo:", e.message);

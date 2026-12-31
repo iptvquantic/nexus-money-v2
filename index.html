@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Proteção: nada de código de fora, e os dados só saem para as fontes desta lista. Fonte nova de dados? Acrescente o endereço em connect-src. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://api.binance.com https://open.er-api.com https://api.gold-api.com https://api.alternative.me https://raw.githubusercontent.com https://api.bcb.gov.br https://api.rss2json.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k5xCNouhZ2jL9YJDTtn/CY+y2QPXirIG1P04+UmKAes='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://api.binance.com https://open.er-api.com https://api.gold-api.com https://api.alternative.me https://raw.githubusercontent.com https://api.bcb.gov.br https://api.rss2json.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nexus Money — Tudo que move o mercado, em um só lugar</title>
@@ -1630,7 +1630,7 @@ footer{border-top:1px solid var(--border); padding:40px 0 26px; margin-top:16px;
     var status = document.getElementById(statusId);
     var allItems = []; var pending = feeds.length;
     feeds.forEach(function(feedUrl){
-      var isGoogle = feedUrl.indexOf("news.google.com") !== -1;
+      var isGoogle = feedUrl.indexOf("https://news.google.com/") === 0;
       queueRss(feedUrl).then(function(j){
         if(j && j.status==="ok" && j.items){
           j.items.slice(0,20).forEach(function(it){
